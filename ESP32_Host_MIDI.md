@@ -24,21 +24,26 @@ Handles **USB MIDI communication**.
 ```cpp
 void begin();
 ```
+
 > Initializes the USB Host and registers the client.
+
 
 ```cpp
 void task();
 ```
 > Processes USB events and submits data transfers.
 
+
 ```cpp
 virtual void onMidiMessage(const uint8_t *data, size_t length);
 ```
 > Virtual function triggered when a MIDI message is received. It must be **overridden** to handle messages.
 
+
 #### **ESP32_BLE.h / ESP32_BLE.cpp**
 Implements a **BLE MIDI Server**, enabling the ESP32 to communicate over **Bluetooth Low Energy**.
 ##### **Key Functions**
+
 ```cpp
 void begin();
 ```
