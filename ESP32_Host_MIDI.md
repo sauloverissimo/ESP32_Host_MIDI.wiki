@@ -21,6 +21,8 @@ These files contain the core implementation of the library.
 Handles **USB MIDI communication**.
 ##### **Key Functions**
 
+```
+
 ```cpp
 void begin();
 ```
