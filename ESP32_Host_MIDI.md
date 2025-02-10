@@ -2,7 +2,10 @@
 # ESP32_Host_MIDI - GitHub Wiki Documentation 🎹📡
 
 ## Overview
-**ESP32_Host_MIDI** is an Arduino library designed for handling **USB MIDI** and **BLE MIDI** communication using the ESP32 (especially ESP32-S3). This library allows:
+
+**ESP32_Host_MIDI** is an Arduino library designed for handling **USB MIDI** and 
+**BLE MIDI** communication using the ESP32 (especially ESP32-S3). This library allows:
+
 - Receiving MIDI messages from USB devices (acting as a USB Host).
 - Sending and receiving MIDI messages over Bluetooth Low Energy (BLE).
 - Displaying received MIDI messages on a **Lilygo T-Display S3** using **LovyanGFX**.
@@ -17,6 +20,7 @@ These files contain the core implementation of the library.
 #### **ESP32_Host_MIDI.h / ESP32_Host_MIDI.cpp**
 Handles **USB MIDI communication**.
 ##### **Key Functions**
+
 ```cpp
 void begin();
 ```
