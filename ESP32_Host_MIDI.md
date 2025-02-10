@@ -1,85 +1,167 @@
-Welcome to the ESP32_Host_MIDI wiki!
-# ESP32_Host_MIDI - Wiki 📡🎹
+```markdown
+# ESP32_Host_MIDI - GitHub Wiki Documentation 🎹📡
 
-## 📌 Sobre a Biblioteca
-A **ESP32_Host_MIDI** é uma biblioteca para o ESP32 que permite a comunicação via **USB MIDI Host** e **BLE MIDI**. Foi desenvolvida para integrar dispositivos MIDI com a placa **ESP32-S3** e o **T-Display S3**, proporcionando uma interface gráfica para exibir as mensagens recebidas.
+## Overview
+**ESP32_Host_MIDI** is an Arduino library designed for handling **USB MIDI** and **BLE MIDI** communication using the ESP32 (especially ESP32-S3). This library allows:
+- Receiving MIDI messages from USB devices (acting as a USB Host).
+- Sending and receiving MIDI messages over Bluetooth Low Energy (BLE).
+- Displaying received MIDI messages on a **Lilygo T-Display S3** using **LovyanGFX**.
+- Generating audio output via the **PCM5102A DAC**.
 
-A biblioteca suporta:
-- **MIDI via USB OTG**
-- **MIDI via Bluetooth Low Energy (BLE MIDI)**
-- **Exibição de mensagens MIDI no T-Display S3**
-- **Saída de áudio MIDI via DAC PCM5102A**
+The library is modular, making it adaptable to different hardware configurations.
 
----
+## 📂 File Structure
+### **1. Source Files (`src/`)**
+These files contain the core implementation of the library.
 
-## 📂 Estrutura dos Arquivos
+#### **ESP32_Host_MIDI.h / ESP32_Host_MIDI.cpp**
+Handles **USB MIDI communication**.
+##### **Key Functions**
+```cpp
+void begin();
+```
+> Initializes the USB Host and registers the client.
 
-### 📁 Diretório Principal
-- **`.gitignore`** → Arquivos ignorados no repositório.
-- **`LICENSE.txt`** → Licença do projeto.
-- **`README.md`** → Apresentação e instruções básicas.
-- **`library.properties`** → Metadados da biblioteca para integração com o Arduino IDE.
+```cpp
+void task();
+```
+> Processes USB events and submits data transfers.
 
-### 📁 Pasta `src/` - Implementação da Biblioteca
+```cpp
+virtual void onMidiMessage(const uint8_t *data, size_t length);
+```
+> Virtual function triggered when a MIDI message is received. It must be **overridden** to handle messages.
 
-#### **ESP32_Host_MIDI**
-- **`ESP32_Host_MIDI.h / ESP32_Host_MIDI.cpp`** → Gerencia a comunicação MIDI via **USB Host**.
-  - `begin()`: Inicializa a comunicação USB MIDI.
-  - `task()`: Processa eventos USB e recebe mensagens MIDI.
-  - `onMidiMessage(const uint8_t *data, size_t length)`: Chamada quando uma mensagem MIDI é recebida.
+#### **ESP32_BLE.h / ESP32_BLE.cpp**
+Implements a **BLE MIDI Server**, enabling the ESP32 to communicate over **Bluetooth Low Energy**.
+##### **Key Functions**
+```cpp
+void begin();
+```
+> Initializes the BLE MIDI Server and advertises its service.
 
-- **`ESP32_Host_MIDI_Config.h`** → Define os **pinos** utilizados para a comunicação USB e o display.
+```cpp
+void task();
+```
+> Handles periodic BLE events.
 
-#### **MIDI BLE**
-- **`ESP32_BLE.h / ESP32_BLE.cpp`** → Implementa o **servidor MIDI BLE**.
-  - `begin()`: Inicializa o servidor BLE e publica o serviço MIDI.
-  - `task()`: Processa eventos BLE periodicamente.
-  - `setMidiMessageCallback()`: Define um callback para tratar mensagens MIDI BLE.
-  - `sendMidiMessage()`: Envia mensagens MIDI para dispositivos conectados.
+```cpp
+void setMidiMessageCallback(MIDIMessageCallback cb);
+```
+> Registers a callback function to process received MIDI messages.
 
-#### **Manipulação MIDI**
-- **`MIDI_handler.h / MIDI_handler.cpp`** → Fornece funções para processar e interpretar mensagens MIDI:
-  - **Formato RAW:** `[0x09, 0x90, 0x3C, 0x64]`
-  - **Número da Nota:** `60`
-  - **Tipo de Mensagem:** `NoteOn`, `NoteOff`, `Control Change`
-  - **Status:** `9n`
+```cpp
+void sendMidiMessage(const uint8_t* data, size_t length);
+```
+> Sends a MIDI message via BLE to connected devices.
 
-### 📁 Pasta `examples/T-Display-S3/` - Exemplos
-- **`ESP32_Host_MIDI.ino`** → Código exemplo que:
-  - Recebe mensagens MIDI via **USB** e **BLE**.
-  - Interpreta as mensagens utilizando `MIDI_handler`.
-  - Exibe os dados no **T-Display S3**.
+#### **MIDI_handler.h / MIDI_handler.cpp**
+Provides static functions for interpreting **raw MIDI data** in multiple formats.
+##### **Key Functions**
+```cpp
+std::string getRawFormat(const uint8_t* data, size_t length);
+```
+> Returns a **raw MIDI message format** (`[0x09, 0x90, 0x3C, 0x64]`).
 
-- **`ESP32_PCM5102A_MIDI.h / ESP32_PCM5102A_MIDI.cpp`** → Integra a saída de áudio MIDI com o **DAC PCM5102A**.
+```cpp
+std::string getShortFormat(const uint8_t* data, size_t length);
+```
+> Converts the message into a **short readable format** (`"90 3C 64"`).
 
-- **`displayhandler.h / displayhandler.cpp`** → Gerencia o **display T-Display S3** utilizando a biblioteca LovyanGFX.
+```cpp
+std::string getMessageFormat(const uint8_t* data, size_t length);
+```
+> Determines the **MIDI message type** (`"NoteOn"`, `"NoteOff"`, `"Control Change"`).
 
-- **`datahandler.h`** → Define tipos de dados para organizar mensagens MIDI estruturadas.
+```cpp
+std::string getNoteSoundOctave(const uint8_t* data, size_t length);
+```
+> Converts a MIDI note number into a **note name with octave** (e.g., `"C5"`).
 
-### 📁 Pasta `examples/T-Display-S3/images/` - Imagens do Projeto
-- ![ESP32_Host_MIDI](examples/T-Display-S3/images/ESP32_Host_MIDI_1.jpeg)
-- ![ESP32_Host_MIDI](examples/T-Display-S3/images/ESP32_Host_MIDI_2.jpeg)
+#### **ESP32_Host_MIDI_Config.h**
+Contains **pin definitions** and hardware configurations:
+```cpp
+#define USB_DP_PIN   19
+#define USB_DN_PIN   18
+#define TFT_CS_PIN    6
+#define TFT_DC_PIN    16
+#define TFT_RST_PIN   5
+#define TFT_BL_PIN    38
+```
 
----
+### **2. Example Files (`examples/T-Display-S3/`)**
+These files demonstrate how to use the library.
 
-## 🎛️ Funcionamento
+#### **ESP32_Host_MIDI.ino**
+A **full implementation** that integrates:
+- **USB MIDI Reception**
+- **BLE MIDI Reception**
+- **Data interpretation via MIDI_Handler**
+- **Displaying messages on the T-Display S3**
 
-### 🔌 **Recepção de MIDI USB-OTG**
-1. O ESP32 captura mensagens MIDI de um controlador conectado via USB OTG.
-2. Os dados são processados pelo `MIDI_handler`.
-3. As mensagens MIDI podem ser exibidas no **T-Display S3** ou convertidas em som via **PCM5102A**.
+#### **ESP32_PCM5102A_MIDI.h / ESP32_PCM5102A_MIDI.cpp**
+Handles **MIDI audio output** using a **PCM5102A DAC**.
+##### **Key Functions**
+```cpp
+void begin();
+```
+> Initializes the **I2S** for PCM5102A.
 
-### 📡 **Recepção de MIDI BLE**
-1. O ESP32 atua como um **servidor MIDI BLE**.
-2. Dispositivos externos (como um teclado MIDI BLE) enviam mensagens.
-3. O ESP32 recebe e processa os dados, enviando para exibição ou reprodução.
+```cpp
+void playNote(uint8_t note, uint8_t velocity);
+```
+> Generates a **sound signal** for the given MIDI note and velocity.
 
-### 📺 **Exibição no Display**
-1. As mensagens MIDI recebidas são formatadas.
-2. O **DisplayHandler** exibe os dados no **T-Display S3**.
-3. A última linha (octave) é destacada para melhor visualização.
+```cpp
+void stopNote();
+```
+> Stops the **active note**.
 
----
+#### **displayhandler.h / displayhandler.cpp**
+Manages the **T-Display S3 output** using **LovyanGFX**.
+##### **Key Functions**
+```cpp
+void init();
+```
+> Initializes the **display settings**.
 
-## 📢 Como Contribuir
-Contribuições são bem-vindas! Para sugerir melhorias ou reportar problemas, crie uma **issue** ou envie um **pull request** no repositório do GitHub.
+```cpp
+void printMidiMessage(const char* message, float frequency, int amplitude);
+```
+> Displays **MIDI message details** on screen.
+
+```cpp
+void clear();
+```
+> Clears the display.
+
+### **3. Images (`examples/T-Display-S3/images/`)**
+Contains images showing the project in action:
+- `ESP32_Host_MIDI_1.jpeg`
+- `ESP32_Host_MIDI_2.jpeg`
+
+## 🚀 Installation & Usage
+### **1️⃣ Installation**
+1. **Download and install** the **ESP32 Arduino Core**.
+2. **Clone this repository** or **download the ZIP**.
+3. **Add the library** to your Arduino IDE via:
+   - `Sketch > Include Library > Add .ZIP Library`
+4. **Select ESP32-S3** as the target board.
+
+### **2️⃣ Basic Example Usage**
+1. **Connect your ESP32-S3 via USB**.
+2. **Upload the example sketch** from `examples/T-Display-S3/ESP32_Host_MIDI.ino`.
+3. **Monitor Serial Output** for MIDI messages.
+
+## 📢 Contribution
+Feel free to contribute to this project by:
+- Submitting issues.
+- Creating pull requests with improvements.
+- Sharing feedback.
+
+## 📌 Summary
+The **ESP32_Host_MIDI** library provides a powerful way to handle **MIDI communication** via USB and BLE on ESP32 devices. Whether you want to **route MIDI messages**, **display MIDI data**, or **generate sound**, this library is a **complete solution** for ESP32-based MIDI projects.
+
+🚀 **Enjoy MIDI development with ESP32!** 🎶
+```
+
