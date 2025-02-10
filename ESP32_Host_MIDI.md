@@ -89,15 +89,33 @@ std::string getNoteSoundOctave(const uint8_t* data, size_t length);
 ```
 > Converts a MIDI note number into a **note name with octave** (e.g., `"C5"`).
 
-#### **ESP32_Host_MIDI_Config.h**
+#### **T-DISPLAY-S3 PINS - ESP32_Host_MIDI_Config.h**
+
 Contains **pin definitions** and hardware configurations:
 ```cpp
+
 #define USB_DP_PIN   19
 #define USB_DN_PIN   18
+
+// Configurações para o display T-Display S3
 #define TFT_CS_PIN    6
 #define TFT_DC_PIN    16
 #define TFT_RST_PIN   5
 #define TFT_BL_PIN    38
+
+#define I2S_BCK_PIN        11   // Conectado ao BCK do PCM5102A
+#define I2S_WS_PIN         13   // Conectado ao LRCK do PCM5102A
+#define I2S_DATA_OUT_PIN   12   // Conectado ao DIN do PCM5102A
+
+#define PIN_POWER_ON 15
+
+#define PIN_BUTTON_1 0
+#define PIN_BUTTON_2 14
+#define PIN_BAT_VOLT 4
+
+#define PIN_IIC_SCL 17
+#define PIN_IIC_SDA 18
+
 ```
 
 ### **2. Example Files (`examples/T-Display-S3/`)**
